@@ -6,6 +6,12 @@
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
 
+namespace
+{
+	// Score multiplier for ball kills before the ball has been shot (no combo).
+	constexpr float UnshotMultiplier = 1.0f;
+}
+
 // Sets default values
 ABall::ABall()
 {
@@ -51,13 +57,17 @@ void ABall::Tick(float DeltaTime)
 }
 
 float ABall::GetScoreMultiplier() const {
-	// HitCount is 1 on the first hit, so the first hit gets FirstHitMultiplier.
-	const int32 ExtraHits = FMath::Max(HitCount - 1, 0);
-	return FMath::Min(FirstHitMultiplier + MultiplierStep * ExtraHits, MaxMultiplier);
+	// The combo only applies to targets hit after the ball has been shot.
+	if (!bHasBeenShot || HitCount <= 0) return UnshotMultiplier;
+	// HitCount is 1 for the first target, so the first target gets FirstHitMultiplier.
+	const int32 ExtraTargets = HitCount - 1;
+	return FMath::Min(FirstHitMultiplier + MultiplierStep * ExtraTargets, MaxMultiplier);
 }
 
 void ABall::OnShot_Implementation() {
 	// Shooting the ball starts a new combo.
+	bHasBeenShot = true;
+	TargetsHitSinceShot.Reset();
 	HitCount = 0;
 	APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	if (!PC) return;
@@ -88,8 +98,12 @@ void ABall::OnBallOverlap(
 	ATargetActor* HitTarget = Cast<ATargetActor>(OtherActor);
 	if (OtherActor == GetOwner()) return;
 	if (HitTarget) {
-		// Count the hit first so the target reads the multiplier for this hit when it dies.
-		HitCount++;
+		// Count each target once per shot, before damaging it, so a target that dies
+		// from this hit reads the multiplier that includes it.
+		if (bHasBeenShot && !TargetsHitSinceShot.Contains(HitTarget)) {
+			TargetsHitSinceShot.Add(HitTarget);
+			HitCount = TargetsHitSinceShot.Num();
+		}
 		UGameplayStatics::ApplyDamage(HitTarget, 1.0f, nullptr, this, nullptr);
 	}
 }

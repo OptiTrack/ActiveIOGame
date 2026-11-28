@@ -129,13 +129,13 @@ protected:
 	/** Set on the killing hit so a target can only die and score once. */
 	bool bIsDead = false;
 
+	/** The actor that dealt the killing hit (the ball, or null for a direct shot). */
+	TWeakObjectPtr<AActor> KillingDamageCauser;
+
+	/** Awards the score and destroys the target. Subclass overrides must call Super::OnDeath(). */
 	virtual void OnDeath();
 
-	/**
-	 * Awards this target's score to the game mode and shows a points popup.
-	 * Called from TakeDamage (not OnDeath) so subclasses that override OnDeath still score.
-	 * KillingDamageCauser is the ball for ball kills, or null for a direct shot.
-	 */
-	void AwardScore(const AActor* KillingDamageCauser);
+	/** Awards this target's score to the game mode and shows a points popup. */
+	void AwardScore();
 
 };

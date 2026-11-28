@@ -17,9 +17,13 @@ public:
 	// Sets default values for this actor's properties
 	ABall();
 
-	/** Targets hit since the ball was last shot. Drives the score multiplier. */
+	/** Distinct targets hit since the ball was last shot. Drives the score multiplier. */
 	UPROPERTY(VisibleAnywhere, Category = "Scoring")
 	int HitCount = 0;
+
+	/** False until the player shoots the ball. Kills before that get no combo multiplier. */
+	UPROPERTY(VisibleAnywhere, Category = "Scoring")
+	bool bHasBeenShot = false;
 
 	/** Multiplier for the first target hit after the ball is shot. */
 	UPROPERTY(EditAnywhere, Category = "Scoring")
@@ -33,8 +37,11 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Scoring")
 	float MaxMultiplier = 2.0f;
 
-	/** Score multiplier for the most recent hit, based on HitCount. */
+	/** Score multiplier for a ball kill, based on HitCount. 1.0 if the ball was never shot. */
 	float GetScoreMultiplier() const;
+
+	/** Targets already counted toward the current combo, so each counts once per shot. */
+	TSet<TWeakObjectPtr<AActor>> TargetsHitSinceShot;
 
 	UPROPERTY(VisibleAnywhere, Category = "Physics")
 	FVector Velocity = FVector(0.0f, 0.0f, 0.0f);

@@ -188,24 +188,25 @@ float ATargetActor::TakeDamage(float DamageAmount, FDamageEvent const& DamageEve
 	CurrentHealth -= DamageAmount;
 	if (CurrentHealth <= 0.0f) {
 		bIsDead = true;
-		AwardScore(DamageCauser);
+		KillingDamageCauser = DamageCauser;
 		OnDeath();
 	}
 	return DamageAmount;
 }
 
 void ATargetActor::OnDeath() {
+	AwardScore();
 	Destroy();
 	return;
 }
 
-void ATargetActor::AwardScore(const AActor* KillingDamageCauser) {
+void ATargetActor::AwardScore() {
 	APrototypeGameModeBase* GameMode = GetWorld()->GetAuthGameMode<APrototypeGameModeBase>();
 	if (!GameMode) return;
 
 	// Ball kills use the ball's combo multiplier; direct shots score base points.
 	float Multiplier = DirectShotMultiplier;
-	if (const ABall* KillingBall = Cast<ABall>(KillingDamageCauser)) {
+	if (const ABall* KillingBall = Cast<ABall>(KillingDamageCauser.Get())) {
 		Multiplier = KillingBall->GetScoreMultiplier();
 	}
 
