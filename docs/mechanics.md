@@ -43,6 +43,13 @@ Ball: Player can juggle a ball into enemies to destroy them, skillful manipulati
 - Generally, hitting targets with the ball will give more points and do significantly more damage than just shooting them, so it's beneficial to try to keep it around.
 - Big risk: may be very difficult to control when we get to actual hardware.
 
+Scoring: Destroying a target awards points, and the ball rewards players who keep it in play.
+- Each target has its own point value (`ScoreValue` on `ATargetActor`, default 100), so different target types can be worth different amounts.
+- Shooting a target directly awards its base points.
+- Ball kills use a combo multiplier: 1.2x for the first target hit after the ball is shot, +0.2x per further target, capped at 2.0x from the fifth target on. Every ball hit counts toward the combo, including hits that don't kill a target with more than 1 health. Shooting the ball again resets the combo. These values are tunable on `ABall` (`FirstHitMultiplier`, `MultiplierStep`, `MaxMultiplier`).
+- The current score is shown on screen under the health bar, and a floating "+points" popup appears where each target dies (yellow with the multiplier for ball kills).
+- Score resets when the level restarts after a game over, and no points are awarded after the game is over.
+
 Enemy Types: Several enemy types that do different things to attempt to hurt you or protect their allies. Some basic ideas (though different enemy types are generally very easy to implement):
 - Basic fodder enemy
 - Enemy that shoots a bullet at you

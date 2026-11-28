@@ -50,7 +50,15 @@ void ABall::Tick(float DeltaTime)
 
 }
 
+float ABall::GetScoreMultiplier() const {
+	// HitCount is 1 on the first hit, so the first hit gets FirstHitMultiplier.
+	const int32 ExtraHits = FMath::Max(HitCount - 1, 0);
+	return FMath::Min(FirstHitMultiplier + MultiplierStep * ExtraHits, MaxMultiplier);
+}
+
 void ABall::OnShot_Implementation() {
+	// Shooting the ball starts a new combo.
+	HitCount = 0;
 	APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	if (!PC) return;
 	FHitResult HitResult;
@@ -79,5 +87,9 @@ void ABall::OnBallOverlap(
 {
 	ATargetActor* HitTarget = Cast<ATargetActor>(OtherActor);
 	if (OtherActor == GetOwner()) return;
-	if (HitTarget) UGameplayStatics::ApplyDamage(HitTarget, 1.0f, nullptr, this, nullptr);
+	if (HitTarget) {
+		// Count the hit first so the target reads the multiplier for this hit when it dies.
+		HitCount++;
+		UGameplayStatics::ApplyDamage(HitTarget, 1.0f, nullptr, this, nullptr);
+	}
 }
