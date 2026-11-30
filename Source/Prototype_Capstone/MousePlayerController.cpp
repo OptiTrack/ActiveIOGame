@@ -32,6 +32,8 @@ void AMousePlayerController::BeginPlay() {
 
 	FInputModeGameAndUI InputMode;
 	SetInputMode(InputMode);
+    SetIgnoreLookInput(true);
+    SetIgnoreMoveInput(true);
 
     TSubclassOf<UAmmoHUD> HUDClass = LoadClass<UAmmoHUD>(nullptr, TEXT("/Game/WDB_HUD_TEST.WDB_HUD_TEST_C"));
 
