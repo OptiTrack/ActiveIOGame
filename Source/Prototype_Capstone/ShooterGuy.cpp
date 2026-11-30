@@ -7,14 +7,21 @@
 
 AShooterGuy::AShooterGuy() {
 	MaxHealth = 1.0f;
-	UMaterialInterface* ShooterGuyMaterial = LoadObject<UMaterialInterface>(
+	UMaterialInterface* ShooterGuyGreenMaterial = LoadObject<UMaterialInterface>(
 		nullptr,
 		TEXT("/Game/Material_001Green")
 	);
 
-	if (ShooterGuyMaterial)
+	UMaterialInterface* ShooterGuyBlackMaterial = LoadObject<UMaterialInterface>(
+		nullptr,
+		TEXT("/Game/Black")
+	);
+
+
+	if (ShooterGuyGreenMaterial && ShooterGuyBlackMaterial)
 	{
-		TargetMesh->SetMaterial(0, ShooterGuyMaterial);
+		TargetMesh->SetMaterial(0, ShooterGuyGreenMaterial);
+		TargetMesh->SetMaterial(1, ShooterGuyBlackMaterial);
 	}
 }
 

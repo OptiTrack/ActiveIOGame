@@ -30,7 +30,8 @@ ATargetActor::ATargetActor()
 
 	RootComponent = TargetMesh;
 
-	TargetMesh->SetWorldScale3D(FVector(30.0f, 30.0f, 30.0f));
+	TargetMesh->SetWorldScale3D(FVector(0.1f, 0.1f, 0.1f));
+	TargetMesh->SetRelativeRotation(FRotator(0.0f, 180.0f, 0.0f));
 
 	TargetMesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 
@@ -40,11 +41,15 @@ ATargetActor::ATargetActor()
 
 	UStaticMesh* LoadedMesh = LoadObject<UStaticMesh>(
 		nullptr,
-		TEXT("/Game/Target.Target")
+		TEXT("/Game/scifi_drone/StaticMeshes/scifi_drone.scifi_drone")
 	);
 
-	if (LoadedMesh) TargetMesh->SetStaticMesh(LoadedMesh);
-	else UE_LOG(LogTemp, Error, TEXT("LoadObject failed to find Target!"));
+	if (LoadedMesh) {
+		TargetMesh->SetStaticMesh(LoadedMesh);
+		UE_LOG(LogTemp, Warning, TEXT("UFO mesh loaded: %s"), *LoadedMesh->GetName());
+	} else {
+		UE_LOG(LogTemp, Error, TEXT("LoadObject failed to find Target!"));
+	}
 
 	KillSound = LoadObject<USoundBase>(
 		nullptr, TEXT("/Game/Audio/freesound_community-small-explosion-103779.freesound_community-small-explosion-103779")

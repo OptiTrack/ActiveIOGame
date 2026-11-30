@@ -29,6 +29,16 @@ ABullet::ABullet()
 		TEXT("/Engine/BasicShapes/Sphere.Sphere")
 	);
 
+	UMaterialInterface* BulletMaterial = LoadObject<UMaterialInterface>(
+		nullptr,
+		TEXT("/Game/Violet")
+	);
+
+	if (BulletMaterial)
+	{
+		LoadedMesh->SetMaterial(0, BulletMaterial);
+	}
+
 	if (LoadedMesh) BulletMesh->SetStaticMesh(LoadedMesh);
 
 }
