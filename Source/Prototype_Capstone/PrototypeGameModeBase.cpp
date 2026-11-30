@@ -13,6 +13,7 @@ namespace
 	// Fixed keys so each message replaces the previous one instead of stacking.
 	constexpr uint64 HealthMessageKey = 9101;
 	constexpr uint64 GameOverMessageKey = 9102;
+	constexpr uint64 ScoreMessageKey = 9103;
 }
 
 APrototypeGameModeBase::APrototypeGameModeBase() {
@@ -24,7 +25,21 @@ void APrototypeGameModeBase::BeginPlay()
 {
 	Super::BeginPlay();
 	PlayerHealth = MaxPlayerHealth;
+	Score = 0;
 	bGameOver = false;
+}
+
+int32 APrototypeGameModeBase::AddScore(int32 BasePoints, float Multiplier)
+{
+	if (bGameOver)
+	{
+		return 0;
+	}
+
+	const int32 Points = FMath::RoundToInt(BasePoints * Multiplier);
+	Score += Points;
+	UE_LOG(LogTemp, Log, TEXT("Scored %d (%d x %.1f). Score: %d"), Points, BasePoints, Multiplier, Score);
+	return Points;
 }
 
 void APrototypeGameModeBase::DamagePlayer(float Amount)
@@ -78,6 +93,9 @@ void APrototypeGameModeBase::UpdateHud() const
 
 	GEngine->AddOnScreenDebugMessage(HealthMessageKey, 1.0f, Color,
 		FString::Printf(TEXT("HEALTH [%s] %d/%d"), *Bar, Current, Max), true, FVector2D(2.0f, 2.0f));
+
+	GEngine->AddOnScreenDebugMessage(ScoreMessageKey, 1.0f, FColor::White,
+		FString::Printf(TEXT("SCORE %d"), Score), true, FVector2D(2.0f, 2.0f));
 
 	if (bGameOver)
 	{
