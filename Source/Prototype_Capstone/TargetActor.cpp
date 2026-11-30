@@ -2,12 +2,21 @@
 
 
 #include "TargetActor.h"
+#include "Ball.h"
+#include "PrototypeGameModeBase.h"
+#include "ScorePopup.h"
 #include "TimerManager.h"
 #include "Engine/World.h"
 #include "InputCoreTypes.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
 #include "UObject/ConstructorHelpers.h"
+
+namespace
+{
+	// Direct shots score the target's base value with no bonus.
+	constexpr float DirectShotMultiplier = 1.0f;
+}
 
 // Sets default values
 ATargetActor::ATargetActor()
@@ -175,12 +184,39 @@ void ATargetActor::InitializeMovement(FTargetMovementSettings inMSet) {
 }
 
 float ATargetActor::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) {
+	if (bIsDead) return 0.0f;
 	CurrentHealth -= DamageAmount;
-	if (CurrentHealth <= 0.0f) OnDeath();
+	if (CurrentHealth <= 0.0f) {
+		bIsDead = true;
+		KillingDamageCauser = DamageCauser;
+		OnDeath();
+	}
 	return DamageAmount;
 }
 
 void ATargetActor::OnDeath() {
+	AwardScore();
 	Destroy();
 	return;
+}
+
+void ATargetActor::AwardScore() {
+	APrototypeGameModeBase* GameMode = GetWorld()->GetAuthGameMode<APrototypeGameModeBase>();
+	if (!GameMode) return;
+
+	// Ball kills use the ball's combo multiplier; direct shots score base points.
+	float Multiplier = DirectShotMultiplier;
+	if (const ABall* KillingBall = Cast<ABall>(KillingDamageCauser.Get())) {
+		Multiplier = KillingBall->GetScoreMultiplier();
+	}
+
+	const int32 Points = GameMode->AddScore(ScoreValue, Multiplier);
+	if (Points <= 0) return;
+
+	AScorePopup* Popup = GetWorld()->SpawnActor<AScorePopup>(
+		AScorePopup::StaticClass(),
+		GetActorLocation(),
+		FRotator::ZeroRotator
+	);
+	if (Popup) Popup->Initialize(Points, Multiplier);
 }

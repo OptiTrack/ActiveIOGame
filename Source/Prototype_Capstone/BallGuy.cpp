@@ -28,5 +28,6 @@ void ABallGuy::OnDeath() {
 		SpawnParams
 	);
 	if (SpawnedBall) SpawnedBall->Velocity += FVector(0.0f, FMath::RandRange(-30.0f, 30.0f), 20.0f);
-	Destroy();
+	// Base OnDeath awards the score and destroys this actor.
+	Super::OnDeath();
 }
