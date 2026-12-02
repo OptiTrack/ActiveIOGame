@@ -3,7 +3,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "AmmoHUD.h"
 #include "GameFramework/PlayerController.h"
 #include "Sound/SoundBase.h"
 #include "MousePlayerController.generated.h"
@@ -36,7 +35,8 @@ public:
 
 	bool bReloading = false;
 
-	UAmmoHUD* HUD;
+	/** 0 to 1 progress of the current reload, or 0 when not reloading. Drawn by APrototypeHUD. */
+	float GetReloadProgress() const;
 
 	UPROPERTY(EditAnywhere, Category = "Audio")
 	USoundBase* LaserSound;
