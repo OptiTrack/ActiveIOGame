@@ -3,8 +3,8 @@
 
 #include "MousePlayerController.h"
 #include "Shootable.h"
-#include "Blueprint/UserWidget.h"
 #include "Kismet/GameplayStatics.h"
+#include "TimerManager.h"
 
 void AMousePlayerController::BeginPlay() {
 	Super::BeginPlay();
@@ -34,16 +34,6 @@ void AMousePlayerController::BeginPlay() {
 	SetInputMode(InputMode);
     SetIgnoreLookInput(true);
     SetIgnoreMoveInput(true);
-
-    TSubclassOf<UAmmoHUD> HUDClass = LoadClass<UAmmoHUD>(nullptr, TEXT("/Game/WDB_HUD_TEST.WDB_HUD_TEST_C"));
-
-    if (HUDClass){
-        HUD = CreateWidget<UAmmoHUD>(this, HUDClass);
-        if (HUD) {
-            HUD->AddToViewport();
-            HUD->UpdateAmmoText(Ammo);
-        }
-    }
 }
 
 void AMousePlayerController::PlayerTick(float DeltaTime)
@@ -56,7 +46,6 @@ void AMousePlayerController::PlayerTick(float DeltaTime)
             UGameplayStatics::PlaySound2D(this, LaserSound);
         }
         Ammo--;
-        if (HUD) HUD->UpdateAmmoText(Ammo);
         FHitResult Hit;
         GetHitResultUnderCursor(ECC_Visibility, false, Hit);
 
@@ -91,6 +80,13 @@ void AMousePlayerController::PlayerTick(float DeltaTime)
 void AMousePlayerController::Reload() {
     Ammo = MaxAmmo;
     bReloading = false;
-    if (HUD) HUD->UpdateAmmoText(Ammo);
+}
+
+float AMousePlayerController::GetReloadProgress() const {
+    if (!bReloading) return 0.0f;
+    const FTimerManager& TimerManager = GetWorldTimerManager();
+    const float Duration = TimerManager.GetTimerRate(AmmoTimerHandle);
+    if (Duration <= 0.0f) return 0.0f;
+    return FMath::Clamp(TimerManager.GetTimerElapsed(AmmoTimerHandle) / Duration, 0.0f, 1.0f);
 }
 

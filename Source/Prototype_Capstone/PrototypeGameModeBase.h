@@ -16,8 +16,6 @@ class PROTOTYPE_CAPSTONE_API APrototypeGameModeBase : public AGameModeBase
 public:
 	APrototypeGameModeBase();
 
-	virtual void Tick(float DeltaSeconds) override;
-
 	/** Reduces player health. Ignored once the game is over. Triggers game over at zero. */
 	void DamagePlayer(float Amount);
 
@@ -35,14 +33,11 @@ public:
 protected:
 	virtual void BeginPlay() override;
 
-	/** Failure condition: shows the game-over message and schedules a level restart. */
+	/** Failure condition: sets the game-over state (shown by APrototypeHUD) and schedules a level restart. */
 	void GameOver();
 
 	/** Reloads the current level, resetting health and all actors. */
 	void RestartGame();
-
-	/** Draws the health bar, score, and game-over text on screen. */
-	void UpdateHud() const;
 
 	UPROPERTY(EditAnywhere, Category = "Player")
 	float MaxPlayerHealth = 5.0f;
