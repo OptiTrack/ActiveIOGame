@@ -2,12 +2,23 @@
 
 
 #include "TargetActor.h"
+#include "Ball.h"
+#include "PrototypeGameModeBase.h"
+#include "ScorePopup.h"
 #include "TimerManager.h"
 #include "Engine/World.h"
 #include "InputCoreTypes.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
 #include "UObject/ConstructorHelpers.h"
+#include "Materials/MaterialInterface.h"
+#include "GameFramework/PlayerController.h"
+
+namespace
+{
+	// Direct shots score the target's base value with no bonus.
+	constexpr float DirectShotMultiplier = 1.0f;
+}
 
 // Sets default values
 ATargetActor::ATargetActor()
@@ -19,7 +30,8 @@ ATargetActor::ATargetActor()
 
 	RootComponent = TargetMesh;
 
-	TargetMesh->SetWorldScale3D(FVector(30.0f, 30.0f, 30.0f));
+	TargetMesh->SetWorldScale3D(FVector(0.1f, 0.1f, 0.1f));
+	TargetMesh->SetRelativeRotation(FRotator(0.0f, 180.0f, 0.0f));
 
 	TargetMesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 
@@ -29,14 +41,22 @@ ATargetActor::ATargetActor()
 
 	UStaticMesh* LoadedMesh = LoadObject<UStaticMesh>(
 		nullptr,
-		TEXT("/Game/Target.Target")
+		TEXT("/Game/scifi_drone/StaticMeshes/scifi_drone.scifi_drone")
 	);
 
-	if (LoadedMesh) TargetMesh->SetStaticMesh(LoadedMesh);
-	else UE_LOG(LogTemp, Error, TEXT("LoadObject failed to find Target!"));
+	if (LoadedMesh) {
+		TargetMesh->SetStaticMesh(LoadedMesh);
+		UE_LOG(LogTemp, Warning, TEXT("UFO mesh loaded: %s"), *LoadedMesh->GetName());
+	} else {
+		UE_LOG(LogTemp, Error, TEXT("LoadObject failed to find Target!"));
+	}
 
 	KillSound = LoadObject<USoundBase>(
 		nullptr, TEXT("/Game/Audio/freesound_community-small-explosion-103779.freesound_community-small-explosion-103779")
+	);
+
+	HitFlashMaterial = LoadObject<UMaterialInterface>(
+		nullptr, TEXT("/Game/M_HitFlash.M_HitFlash")
 	);
 }
 
@@ -143,6 +163,13 @@ void ATargetActor::Tick(float DeltaTime)
 			Destroy();
 			return;
 		}
+
+		const float TimeSinceHit = GetWorld()->GetTimeSeconds() - LastHitTime;
+		if (KnockbackDuration > 0.0f && TimeSinceHit < KnockbackDuration) {
+			const float Alpha = FMath::Sin((TimeSinceHit / KnockbackDuration) * PI);
+			NewLocation += KnockbackDirection * KnockbackDistance * Alpha;
+		}
+
 		SetActorLocation(NewLocation);
 	}
 	else {
@@ -175,12 +202,69 @@ void ATargetActor::InitializeMovement(FTargetMovementSettings inMSet) {
 }
 
 float ATargetActor::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) {
+	if (bIsDead) return 0.0f;
 	CurrentHealth -= DamageAmount;
-	if (CurrentHealth <= 0.0f) OnDeath();
+
+	if (CurrentHealth <= 0.0f) {
+		bIsDead = true;
+		KillingDamageCauser = DamageCauser;
+		OnDeath();
+	}
+	else OnHit();
 	return DamageAmount;
 }
 
 void ATargetActor::OnDeath() {
+	AwardScore();
 	Destroy();
 	return;
+}
+
+void ATargetActor::OnHit() {
+	if (HitFlashMaterial) {
+		if (!GetWorldTimerManager().IsTimerActive(HitFlashTimerHandle)) {
+			OriginalMaterials.Reset();
+			for (int32 i = 0; i < TargetMesh->GetNumMaterials(); i++) {
+				OriginalMaterials.Add(TargetMesh->GetMaterial(i));
+				TargetMesh->SetMaterial(i, HitFlashMaterial);
+			}
+		}
+		GetWorldTimerManager().SetTimer(HitFlashTimerHandle, this, &ATargetActor::ClearHitFlash, HitFlashDuration, false);
+	}
+
+	if (APlayerController* PC = GetWorld()->GetFirstPlayerController()) {
+		FVector CameraLocation;
+		FRotator CameraRotation;
+		PC->GetPlayerViewPoint(CameraLocation, CameraRotation);
+		KnockbackDirection = (GetActorLocation() - CameraLocation).GetSafeNormal();
+	}
+	LastHitTime = GetWorld()->GetTimeSeconds();
+}
+
+void ATargetActor::ClearHitFlash() {
+	for (int32 i = 0; i < OriginalMaterials.Num(); i++) {
+		TargetMesh->SetMaterial(i, OriginalMaterials[i]);
+	}
+	OriginalMaterials.Reset();
+}
+
+void ATargetActor::AwardScore() {
+	APrototypeGameModeBase* GameMode = GetWorld()->GetAuthGameMode<APrototypeGameModeBase>();
+	if (!GameMode) return;
+
+	// Ball kills use the ball's combo multiplier; direct shots score base points.
+	float Multiplier = DirectShotMultiplier;
+	if (const ABall* KillingBall = Cast<ABall>(KillingDamageCauser.Get())) {
+		Multiplier = KillingBall->GetScoreMultiplier();
+	}
+
+	const int32 Points = GameMode->AddScore(ScoreValue, Multiplier);
+	if (Points <= 0) return;
+
+	AScorePopup* Popup = GetWorld()->SpawnActor<AScorePopup>(
+		AScorePopup::StaticClass(),
+		GetActorLocation(),
+		FRotator::ZeroRotator
+	);
+	if (Popup) Popup->Initialize(Points, Multiplier);
 }

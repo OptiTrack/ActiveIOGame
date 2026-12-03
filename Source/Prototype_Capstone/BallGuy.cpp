@@ -6,14 +6,19 @@
 
 ABallGuy::ABallGuy() {
 	MaxHealth = 3.0f;
-	UMaterialInterface* BallGuyMaterial = LoadObject<UMaterialInterface>(
+	UMaterialInterface* BallGuyBlueMaterial = LoadObject<UMaterialInterface>(
 		nullptr,
 		TEXT("/Game/Material_001Blue")
 	);
+	UMaterialInterface* BallGuyBlackMaterial = LoadObject<UMaterialInterface>(
+		nullptr,
+		TEXT("/Game/Black")
+	);
 
-	if (BallGuyMaterial)
+	if (BallGuyBlueMaterial && BallGuyBlackMaterial)
 	{
-		TargetMesh->SetMaterial(0, BallGuyMaterial);
+		TargetMesh->SetMaterial(0, BallGuyBlueMaterial);
+		TargetMesh->SetMaterial(1, BallGuyBlackMaterial);
 	}
 }
 
@@ -28,5 +33,6 @@ void ABallGuy::OnDeath() {
 		SpawnParams
 	);
 	if (SpawnedBall) SpawnedBall->Velocity += FVector(0.0f, FMath::RandRange(-30.0f, 30.0f), 20.0f);
-	Destroy();
+	// Base OnDeath awards the score and destroys this actor.
+	Super::OnDeath();
 }
