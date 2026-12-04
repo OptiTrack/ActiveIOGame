@@ -122,44 +122,53 @@ void ATargetActor::Tick(float DeltaTime)
 		float NewZ = StartPosition.Z;
 		FVector NewLocation(StartPosition.X, NewY, NewZ);
 		switch (MovementSettings.MovementPattern) {
-		case ETargetMovementPattern::HorizontalWave:
-			NewY += (MovementSettings.MovementSpeed * eTime) * (MovementSettings.bInvertY ? -1 : 1);
-			NewZ += (MovementSettings.SecondaryStrength * FMath::Sin(MovementSettings.SecondaryFrequency * eTime));
-			NewLocation = FVector(StartPosition.X, NewY, NewZ);
-			break;
-		case ETargetMovementPattern::DescendingCurve:
-			NewY += (MovementSettings.MovementSpeed * eTime * eTime) * (MovementSettings.bInvertY ? -1 : 1);
-			NewZ += -(MovementSettings.SecondaryStrength * eTime);
-			NewLocation = FVector(StartPosition.X, NewY, NewZ);
-			break;
-		case ETargetMovementPattern::NoiseWander:
-		{
-			NewY += (MovementSettings.MovementSpeed * eTime) * (MovementSettings.bInvertY ? -1 : 1);
-			const float NoiseInput = (eTime * MovementSettings.SecondaryFrequency) + NoiseSeed;
-			NewZ += MovementSettings.SecondaryStrength * FMath::PerlinNoise1D(NoiseInput);
-			NewLocation = FVector(StartPosition.X, NewY, NewZ);
-			break;
-		}
-		case ETargetMovementPattern::Loner:
-			const FVector DestinationPosition = StartPosition + MovementSettings.DestinationOffset;
-			const float ExitStartTime = MovementSettings.EntranceDuration + MovementSettings.WaitDuration;
-			const float TotalDuration = ExitStartTime + MovementSettings.ExitDuration;
-			if (eTime < MovementSettings.EntranceDuration) {
-				//entrance, stupid dumb piecewise
-				const float u = FMath::Clamp(eTime / MovementSettings.EntranceDuration, 0.0f, 1.0f);
-				const float eu = (1.0f - FMath::Cos(u * PI)) / 2.0f;
-				NewLocation = FMath::Lerp(StartPosition, DestinationPosition, eu);
+			case ETargetMovementPattern::HorizontalWave:
+				NewY += (MovementSettings.MovementSpeed * eTime) * (MovementSettings.bInvertY ? -1 : 1);
+				NewZ += (MovementSettings.SecondaryStrength * FMath::Sin(MovementSettings.SecondaryFrequency * eTime));
+				NewLocation = FVector(StartPosition.X, NewY, NewZ);
+				break;
+			case ETargetMovementPattern::DescendingCurve:
+				NewY += (MovementSettings.MovementSpeed * eTime * eTime) * (MovementSettings.bInvertY ? -1 : 1);
+				NewZ += -(MovementSettings.SecondaryStrength * eTime);
+				NewLocation = FVector(StartPosition.X, NewY, NewZ);
+				break;
+			case ETargetMovementPattern::NoiseWander:
+			{
+				NewY += (MovementSettings.MovementSpeed * eTime) * (MovementSettings.bInvertY ? -1 : 1);
+				const float NoiseInput = (eTime * MovementSettings.SecondaryFrequency) + NoiseSeed;
+				NewZ += MovementSettings.SecondaryStrength * FMath::PerlinNoise1D(NoiseInput);
+				NewLocation = FVector(StartPosition.X, NewY, NewZ);
+				break;
 			}
-			else if (eTime < ExitStartTime) NewLocation = DestinationPosition;
-			else if (eTime < TotalDuration) {
-				const float u = FMath::Clamp((eTime - ExitStartTime) / MovementSettings.ExitDuration, 0.0f, 1.0f);
-				const float eu = (1.0f - FMath::Cos(u * PI)) / 2.0f;
-				NewLocation = FMath::Lerp(DestinationPosition, StartPosition, eu);
+			case ETargetMovementPattern::Loner:
+			{
+				const FVector DestinationPosition = StartPosition + MovementSettings.DestinationOffset;
+				const float ExitStartTime = MovementSettings.EntranceDuration + MovementSettings.WaitDuration;
+				const float TotalDuration = ExitStartTime + MovementSettings.ExitDuration;
+				if (eTime < MovementSettings.EntranceDuration) {
+					//entrance, stupid dumb piecewise
+					const float u = FMath::Clamp(eTime / MovementSettings.EntranceDuration, 0.0f, 1.0f);
+					const float eu = (1.0f - FMath::Cos(u * PI)) / 2.0f;
+					NewLocation = FMath::Lerp(StartPosition, DestinationPosition, eu);
+				}
+				else if (eTime < ExitStartTime) NewLocation = DestinationPosition;
+				else if (eTime < TotalDuration) {
+					const float u = FMath::Clamp((eTime - ExitStartTime) / MovementSettings.ExitDuration, 0.0f, 1.0f);
+					const float eu = (1.0f - FMath::Cos(u * PI)) / 2.0f;
+					NewLocation = FMath::Lerp(DestinationPosition, StartPosition, eu);
+				}
+				else {
+					Destroy();
+					return;
+				}
+				break;
 			}
-			break;
 		}
 
-		if (NewY >= MaxY || NewY <= MinY) {
+		// Off-screen cleanup for patterns that keep moving sideways.
+		// Loner destroys itself when it finishes, and its NewY is never updated, so skip it.
+		if (MovementSettings.MovementPattern != ETargetMovementPattern::Loner &&
+			(NewY >= MaxY || NewY <= MinY)) {
 			Destroy();
 			return;
 		}
