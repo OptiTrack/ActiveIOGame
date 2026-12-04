@@ -44,6 +44,8 @@ void ATargetFormation::SpawnNextTarget() {
 
 	if (NewTarget) {
 		NewTarget->InitializeMovement(FormationSettings.MovementSettings);
+		NewTarget->SetActorScale3D(NewTarget->GetActorScale3D() * FormationSettings.ScaleMultiplier);
+		if (FormationSettings.ScoreValueOverride >= 0) NewTarget->SetScoreValue(FormationSettings.ScoreValueOverride);
 		SpawnedCount++;
 		UE_LOG(LogTemp, Log, TEXT("Formation spawned target %d"), SpawnedCount);
 	}

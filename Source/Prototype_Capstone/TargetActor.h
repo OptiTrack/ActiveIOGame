@@ -61,6 +61,7 @@ public:
 	// Sets default values for this actor's properties
 	ATargetActor();
 	void InitializeMovement(FTargetMovementSettings);
+	void SetScoreValue(int32 NewValue) { ScoreValue = NewValue; }
 	virtual float TakeDamage(
 		float DamageAmount,
 		FDamageEvent const& DamageEvent,
