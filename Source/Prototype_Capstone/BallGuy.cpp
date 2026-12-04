@@ -25,10 +25,12 @@ ABallGuy::ABallGuy() {
 void ABallGuy::OnDeath() {
 	UE_LOG(LogTemp, Warning, TEXT("Oh no, BallGuy is dead!"));
 	FActorSpawnParameters SpawnParams;
+	FVector SpawnLocation = GetActorLocation();
+	SpawnLocation.X = bInit ? StartPosition.X : StartLocation.X; // ignore knockback depth
 	SpawnParams.Owner = this;
 	ABall* SpawnedBall = GetWorld()->SpawnActor<ABall>(
 		ABall::StaticClass(),
-		GetActorLocation(),
+		SpawnLocation,
 		GetActorRotation(),
 		SpawnParams
 	);

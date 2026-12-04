@@ -7,6 +7,7 @@ DerivedDataCache/
 #VisualStudio generated files
 .vs/
 *.sln
+*.slnx
 *.suo
 *.VC.db
 *.VC.opendb
@@ -41,7 +42,3 @@ Plugins/**/Binaries/
 # Personal user settings
 .vscode/
 .idea/
-
-# Personal backup files
-*.bak
-*.tmp
