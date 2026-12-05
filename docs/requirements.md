@@ -10,6 +10,8 @@ Requirements use **MoSCoW prioritization** (Must, Should, Could, Won't). Priorit
 
 *Partner-stated* indicates a requirement explicitly mentioned in the project description. *Assumed* indicates a proposed requirement awaiting partner confirmation.
 
+The current prototype implements mouse-based target interaction, including target disappearance and respawning. Mouse input serves as a temporary substitute for ActiveIO input during gameplay development. This partially implements FR-2 but does not yet satisfy its hardware integration requirements or those of FR-1.
+
 ### FR-1: ActiveIO Weapon Tracking
 - **Priority:** Must — demonstrating ActiveIO tracking is the primary purpose of the project.
 - **Status:** Partner-stated.
@@ -136,7 +138,7 @@ These exclusions are proposed scope boundaries and have not yet been confirmed b
 | Question | Responsible Owner | Resolve By |
 |---|---|---|
 | Which ActiveIO hardware, SDKs, and interfaces will be available, and how will tracking and trigger inputs work? | Whole Team | Before implementing FR-1 and FR-2 |
-| What are the final gameplay rules, including scoring, objectives, difficulty, and target behavior? | Game Designers (Thanush, Max, Charlie) | Before implementing core gameplay |
+| What are the final gameplay rules, including scoring, objectives, difficulty, and target behavior? | Game Designers (Thanush, Max, Charlie) | Before finalizing core gameplay |
 | Which settings and customization options are required for the initial release? | OptiTrack Partner + Team | Before implementing FR-6 |
 | What hardware and operating environment will be used for the trade-show demonstration, and what performance targets must it meet? | OptiTrack Partner + Team | Before finalizing deployment and performance requirements |
 
