@@ -1,29 +1,78 @@
 # Optitrack ActiveIO Game
-The Optitrack ActiveIO game is for use with Optitrack technology.
+
+The Optitrack ActiveIO game is designed to demonstrate OptiTrack's motion
+capture technology through interactive gameplay. The current prototype
+supports mouse-based target interaction.
 
 ## Installation
-The game will be an Unreal Engine 5.8.1 project using the OptitrackLiveLink
-plugin, which is downloaded from the OptiTrack website. Also Visual Studio 2022
 
-Setup Steps:
--Clone the repository
--Navigate to project directory
--Find Prototype_Capstone.uproject and click on .uproject file and select Generate Visual Studio project files
--This generates a .sln file in Visual Studio, so open that
--In toobar, select the following build configurations:
-    -Configuration: Development Editor
-    -Platform: Win64
--In Solution Explorer, find and click Prototype_Capstone project
--Select Build and wait for compilation to finish
--Click on Prototype_Capstone.uproject to launch file in Unreal Engine
+### Prerequisites
 
-Demo:
--Once Unreal Engine opens, find Content Drawer and go to Protolvl level
--Once level is loaded, click on Play button in toolbar of Unreal Engine
--Click on targets with left mouse button clicks to interact with them to see them disappear and respawn
+- Windows
+- Git
+- Unreal Engine 5.8
+- Visual Studio 2022
 
+1. Unreal Engine opens the `ProtoLvl` level by default. If it doesn't,
+   open it from the Content Drawer.
+2. Click Play in the toolbar.
+3. Left-click to shoot targets and right-click to reload. Destroyed
+   targets award points, and new waves fly in.
+
+I deleted the test clone afterwards. Your working copy wasn't touched.
+
+Cogitated for 9m 54s · done 3:02 PM
+
+❯ give me the edited instructions. keep the same format
+
+Here's the full README with the fixes applied:
+
+# Optitrack ActiveIO Game
+
+The Optitrack ActiveIO game is designed to demonstrate OptiTrack's motion
+capture technology through interactive gameplay. The current prototype
+supports mouse-based target interaction.
+
+The OptitrackLiveLink plugin is intended for motion capture integration
+and can be downloaded from the OptiTrack website. It is not required
+by the current mouse-based prototype.
+
+### Setup Steps
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/OptiTrack/ActiveIOGame.git
+   cd ActiveIOGame
+   ```
+
+2. Install Visual Studio 2022 with the required components by importing
+   the repository's `.vsconfig` file through Visual Studio Installer
+   Visual Studio project files. On Windows 11, this option is under
+   Show more options. If it does not appear, open the Epic Games
+   Launcher once so it registers `.uproject` files, then try again.
+
+5. Open the generated `Prototype_Capstone.sln` file in Visual Studio.
+
+6. Select the following build configurations:
+   - Configuration: Development Editor
+   - Platform: Win64
+
+7. In Solution Explorer, right-click the `Prototype_Capstone` project,
+   select Build, and wait for compilation to finish.
+
+8. Open `Prototype_Capstone.uproject` to launch the project in
+
+1. Unreal Engine opens the `ProtoLvl` level by default. If a different
+   level is open, open the Content Drawer and open `ProtoLvl`.
+2. Click Play in the Unreal Engine toolbar.
+3. Left-click to shoot targets and right-click to reload. Destroyed
+   targets award points, and new waves of targets fly in.
+
+Motion capture equipment is not required to run the current
+mouse-based gameplay demo.
 
 ## CI
-No Unreal project is committed to this repo yet, so CI currently checks that the
-six required docs exist and are non-empty. Build and gameplay tests will be added
-once the Unreal project lands in the repo.
+
+Continuous integration is managed through GitHub Actions.
+Workflow configurations are located in `.github/workflows/`.
