@@ -4,35 +4,6 @@ The Optitrack ActiveIO game is designed to demonstrate OptiTrack's motion
 capture technology through interactive gameplay. The current prototype
 supports mouse-based target interaction.
 
-## Installation
-
-### Prerequisites
-
-- Windows
-- Git
-- Unreal Engine 5.8
-- Visual Studio 2022
-
-1. Unreal Engine opens the `ProtoLvl` level by default. If it doesn't,
-   open it from the Content Drawer.
-2. Click Play in the toolbar.
-3. Left-click to shoot targets and right-click to reload. Destroyed
-   targets award points, and new waves fly in.
-
-I deleted the test clone afterwards. Your working copy wasn't touched.
-
-Cogitated for 9m 54s · done 3:02 PM
-
-❯ give me the edited instructions. keep the same format
-
-Here's the full README with the fixes applied:
-
-# Optitrack ActiveIO Game
-
-The Optitrack ActiveIO game is designed to demonstrate OptiTrack's motion
-capture technology through interactive gameplay. The current prototype
-supports mouse-based target interaction.
-
 The OptitrackLiveLink plugin is intended for motion capture integration
 and can be downloaded from the OptiTrack website. It is not required
 by the current mouse-based prototype.
