@@ -34,13 +34,13 @@ ABullet::ABullet()
 		TEXT("/Game/Violet")
 	);
 
-	if (BulletMaterial)
+	if (LoadedMesh)
 	{
-		LoadedMesh->SetMaterial(0, BulletMaterial);
+		BulletMesh->SetStaticMesh(LoadedMesh);
+		if (BulletMaterial) {
+			BulletMesh->SetMaterial(0, BulletMaterial);
+		}
 	}
-
-	if (LoadedMesh) BulletMesh->SetStaticMesh(LoadedMesh);
-
 }
 
 // Called when the game starts or when spawned
