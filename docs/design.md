@@ -68,18 +68,27 @@ gameplay takes shape.
 
 ## Deployment
 
-**Status:** The Unreal Engine prototype is available in the repository.
-Production deployment and external installation testing remain to be confirmed.
+**Status:** The Unreal Engine prototype is available in the repository. The packaged build is not being uploaded to GitHub because of its file size. It will be shared through Google Drive. Distribution and external installation testing remain to be confirmed.
 
 **Production target (walking skeleton, week 10):** A packaged Windows build of
-the game, published as a zip on this repo's GitHub Releases page and installed
+the game, distributed through an alternate download lacation and installed
 and run on a device outside the team by an OptiTrack partner contact (a TA or
 peer is the fallback if no partner is available). The repo and its Releases page
 are owned by OptiTrack. The student team has write access and publishes releases.
 
+**Build Commit:** 31a0364 - Fixed Material for Bullet
+
+**Release Channel:** Google Drive
+
+**Build Link:** https://drive.google.com/file/d/1Pfc65lGk1ce-Ir8bgyQ-WqckFPxKU7MU/view?usp=sharing
+
 **Who agreed:** Partner agreement remains to be confirmed. Charlie was assigned
 to ask the OptiTrack project partners on 2026-11-02 whether they would run the
 prototype in week 10.
+
+**Limitations:** The packaged build does not currently play background music or laser-shot sound affects, however the drone-hit sound effects are working.
+
+**External Testing Status:** Pending
 
 **Rollback (planned, untested):** If a release is bad, unpublish or delete it and
 keep the previous release as the downloadable version.

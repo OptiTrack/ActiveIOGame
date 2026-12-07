@@ -43,6 +43,17 @@ by the current mouse-based prototype.
 Motion capture equipment is not required to run the current
 mouse-based gameplay demo.
 
+## Packaged Windows Build
+A Windows Build is available for testing. The packaged build is distribute through Google Drive because of its file size.
+
+Download: https://drive.google.com/file/d/1Pfc65lGk1ce-Ir8bgyQ-WqckFPxKU7MU/view?usp=sharing
+
+
+Run Package Build:
+1. Download the packaged ZIP from 
+2. Extract Zip File
+3. Open folder and launch executable (.exe file)
+
 ## CI
 
 Continuous integration is managed through GitHub Actions.
